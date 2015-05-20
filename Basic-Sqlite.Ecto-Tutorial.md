@@ -1,6 +1,8 @@
 # Introduction
 
-Sqlite.Ecto is an Ecto adapter which helps you to interact with SQLite databases.  This very brief tutorial will walk you through the basics of configuring and using Ecto with SQLite.  We are going to setup a very basic schema that one might need for a blog.  The following assumes you already have some familiarity with Elixir development.
+Sqlite.Ecto is an Ecto adapter which helps you to interact with SQLite databases.
+
+This very brief tutorial will walk you through the basics of configuring and using Ecto with SQLite.  We are going to setup a very basic schema that one might need for a blog.  The following assumes you already have some familiarity with Elixir development.
 
 **PLEASE NOTE** that the following schema is in no way secure and should not be used for a production database.  It is only being used to demonstrate some features of Ecto.
 
