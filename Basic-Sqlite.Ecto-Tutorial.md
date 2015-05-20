@@ -138,4 +138,4 @@ iex(4)> Blog.Repo.all(Blog.User |> select([user], user.name))
 iex(5)>
 ```
 
-In the above output, we start the Blog.Repo, create a new user `jazzyb`, and then verify that we can query that user from the database.
+In the above output, we start the Blog.Repo (1), create a new user `jazzyb` (2), and then verify that we can query that user from the database (4).
