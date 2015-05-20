@@ -158,7 +158,7 @@ defmodule Blog.Repo.Migrations.CreatePosts do
 end
 ```
 
-And run `mix ecto.migrate` to create the posts table.  We write the model to `lib/blog/post.ex` like so:
+And run `mix ecto.migrate` to create the posts table.  We write the Post model to `lib/blog/post.ex` like so:
 ```elixir
 defmodule Blog.Post do
   use Ecto.Model
@@ -168,6 +168,21 @@ defmodule Blog.Post do
     belongs_to :user, User
     field :title, :string
     field :body, :string
+    timestamps
+  end
+end
+```
+
+Notice that in both the migration and the model, we define an association that "posts belong to users".  We also need to define a reverse association that says "users have multiple posts".  Edit the User model at `lib/blog/user.ex` to add the association with the Post model:
+```elixir
+defmodule Blog.User do
+  use Ecto.Model
+  alias Blog.Post
+
+  schema "users" do
+    has_many :posts, Post
+    field :name, :string
+    field :email, :string
     timestamps
   end
 end
