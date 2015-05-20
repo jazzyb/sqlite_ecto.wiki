@@ -43,7 +43,7 @@ config :blog, Blog.Repo,
   max_overflow: 0
 ```
 
-In this example `blog.sqlite3` is the SQLite file that will store our blog's database.  The file will be created in the top-level directory.  You can change it to any file path you like.  Note the last two options define the number of worker processes that will connect to our database file.  These options are recommended for testing purposes.  While SQLite supports concurrent access to database files, not enough testing has been done with Sqlite.Ecto at this time to verify that concurrent access will not corrupt the database file.
+In this example `blog.sqlite3` is the SQLite file that will store our blog's database.  The file will be created in the top-level directory.  You can change it to any file path you like.  Note the last two options define the number of worker processes that will connect to our database file.  These options are recommended for testing purposes.  While SQLite supports concurrent access to database files, not enough testing has been done with Sqlite.Ecto at this time to verify that concurrent access will not return incorrect data through Ecto.
 
 Fill in `lib/blog.ex` to start the Ecto repo when the application starts:
 ```elixir
