@@ -86,7 +86,7 @@ defmodule Blog.Repo.Migrations.CreateUsers do
 end
 ```
 
-This migration will generate a `users` table with columns for the user's name and email address.  The `timestamps` statement will create datetime timestamps for the date and time that entries are inserted and updated.
+This migration will generate a `users` table with columns for the user's name and email address.  The `timestamps` statement will create timestamps to mark when entries have been inserted or updated.
 
 Run `mix ecto.migrate` to create the new table.  You can verify the migration with the following:
 ```
@@ -158,7 +158,7 @@ defmodule Blog.Repo.Migrations.CreatePosts do
 end
 ```
 
-And run `mix ecto.migrate` to create the posts table.  We write the Post model to `lib/blog/post.ex` like so:
+And run `mix ecto.migrate` to create the posts table, then write the Post model to `lib/blog/post.ex` like so:
 ```elixir
 defmodule Blog.Post do
   use Ecto.Model
