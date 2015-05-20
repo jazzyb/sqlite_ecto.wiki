@@ -17,3 +17,9 @@ defp deps do
   [{:sqlite_ecto, "~> 0.0.2"}]
 end
 ```
+
+Now make sure you can download your dependencies, compile, and setup your Ecto repository:
+```
+$ mix deps.get
+$ mix ecto.gen.repo Blog.Repo
+```
