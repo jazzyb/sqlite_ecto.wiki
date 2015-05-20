@@ -1,4 +1,4 @@
-# Introduction
+## Introduction
 
 Sqlite.Ecto is an Ecto adapter which helps you to interact with SQLite databases.
 
@@ -6,7 +6,7 @@ This very brief tutorial will walk you through the basics of configuring and usi
 
 **PLEASE NOTE** that the following schema and configuration is in no way secure or robust and should not be used for a production database.  It is only being used to demonstrate some features of Ecto.
 
-# Configuring Ecto
+## Configuring Ecto
 
 Let's create our new Elixir code with mix:  `mix new blog`.  Change into the new directory and update the `mix.exs` file to use Ecto and SQLite:
 
@@ -45,7 +45,7 @@ config :blog, Blog.Repo,
 
 In this example `blog.sqlite3` is the SQLite file that will store our blog's database.  The file will be created in the top-level directory.  You can change it to any file path you like.  Note the last two options define the number of worker processes that will connect to our database file.  These options are recommended for testing purposes.  While SQLite supports concurrent access to database files, not enough testing has been done with Sqlite.Ecto at this time to verify that concurrent access will not corrupt the database file.
 
-Fill in `lib.blog.ex` to start the Ecto repo when the application starts:
+Fill in `lib/blog.ex` to start the Ecto repo when the application starts:
 ```elixir
 defmodule Blog do
   use Application
@@ -69,7 +69,7 @@ end
 
 Run `mix ecto.create`.  Verify that the SQLite database has been created at `blog.sqlite3` or wherever you have configured your database to be written.
 
-# Ecto Models
+## Ecto Models
 
 Now that we have our database configured and created, we can create tables to hold our data.  Let's start by creating a "users" database table.  Run `mix ecto.gen.migration create_users`.  This will create a file at `priv/repo/migrations/TIMESTAMP_create_users.exs` where `TIMESTAMP` is the particular date and time you ran the migration command.  Edit this file to create the new table:
 ```elixir
@@ -139,3 +139,36 @@ iex(5)>
 ```
 
 In the above output, we start the Blog.Repo (1), create a new user `jazzyb` (2), and then verify that we can query that user from the database (4).
+
+## Associations
+
+Now that we have some basic understanding of models, let's complicate the schema a little bit.  If we want to create a blog, we have to have some posts that users can write.  Let's create a new migration to generate the posts table with `mix ecto.gen.migration create_posts`.  Edit the resulting file:
+```elixir
+defmodule Blog.Repo.Migrations.CreatePosts do
+  use Ecto.Migration
+
+  def change do
+    create table(:posts) do
+      add :title, :string
+      add :body, :string
+      add :user_id, references(:users)
+      timestamps
+    end
+  end
+end
+```
+
+And run `mix ecto.migrate` to create the posts table.  We write the model to `lib/blog/post.ex` like so:
+```elixir
+defmodule Blog.Post do
+  use Ecto.Model
+  alias Blog.User
+
+  schema "posts" do
+    belongs_to :user, User
+    field :title, :string
+    field :body, :string
+    timestamps
+  end
+end
+```
