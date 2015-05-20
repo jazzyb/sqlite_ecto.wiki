@@ -111,4 +111,31 @@ end
 Notice how it resembles the migration we just wrote.  Let's quickly make sure the model is working with iex:
 ```
 $ iex -S mix
+Erlang/OTP 17 [erts-6.4.1] [source] [64-bit] [smp:4:4] [async-threads:10] [hipe] [kernel-poll:false]
+
+Interactive Elixir (1.0.4) - press Ctrl+C to exit (type h() ENTER for help)
+iex(1)> Blog.start(nil, nil)
+{:ok, #PID<0.129.0>}
+iex(2)> Blog.Repo.insert(%Blog.User{name: "jazzyb", email: "anonymous@example.com"})
+
+14:55:11.865 [debug] BEGIN [] (31.7ms)
+
+14:55:11.948 [debug] INSERT INTO "users" ("email","inserted_at","name","updated_at") VALUES (?1,?2,?3,?4) ;--RETURNING ON INSERT "users","id" ["anonymous@example.com", {{2015, 5, 20}, {18, 55, 11, 0}}, "jazzyb", {{2015, 5, 20}, {18, 55, 11, 0}}] (23.1ms)
+
+14:55:11.950 [debug] COMMIT [] (1.8ms)
+%Blog.User{__meta__: %Ecto.Schema.Metadata{source: "users", state: :loaded},
+ email: "anonymous@example.com", id: 1,
+ inserted_at: %Ecto.DateTime{day: 20, hour: 18, min: 55, month: 5, sec: 11,
+  usec: 0, year: 2015}, name: "jazzyb",
+ updated_at: %Ecto.DateTime{day: 20, hour: 18, min: 55, month: 5, sec: 11,
+  usec: 0, year: 2015}}
+iex(3)> import Ecto.Query
+nil
+iex(4)> Blog.Repo.all(Blog.User |> select([user], user.name))
+
+14:56:38.686 [debug] SELECT u0."name" FROM "users" AS u0 [] (0.8ms)
+["jazzyb"]
+iex(5)>
 ```
+
+In the above output, we start the Blog.Repo, create a new user `jazzyb`, and then verify that we can query that user from the database.
