@@ -23,3 +23,22 @@ Now make sure you can download your dependencies, compile, and setup your Ecto r
 $ mix deps.get
 $ mix ecto.gen.repo Blog.Repo
 ```
+
+Edit the Blog.Repo module in `lib/blog/repo.ex` to use the Sqlite.Ecto adapter:
+```elixir
+defmodule Blog.Repo do
+  use Ecto.Repo, otp_app: :blog, adapter: Sqlite.Ecto
+end
+```
+
+And change the default PostgreSQL configuration in `config/config.exs` to the following:
+```elixir
+config :blog, Blog.Repo,
+  adapter: Sqlite.Ecto,
+  database: "blog.sqlite3",
+  # pool options:
+  size: 1,
+  max_overflow: 0
+```
+
+In this example `blog.sqlite3` is the SQLite file that will store our blog's database.  The file will be created in the top-level directory.  You can change it to any file path you like.  Note the last two options define the number of worker processes that will connect to our database file.  These options are recommended for testing purposes.  While SQLite supports concurrent access to database files, not enough testing has been done with Sqlite.Ecto at this time to verify that concurrent access will not corrupt the database file.
