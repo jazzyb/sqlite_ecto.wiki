@@ -235,3 +235,17 @@ $ mix ecto.drop
 $ mix ecto.create
 $ mix ecto.migrate
 ```
+
+Now that we know everything works as it should, let's see what we can do with the associations we defined between User and Post.  Write a new assertion at the end of the test which queries for all the posts of a particular user:
+```elixir
+    # preload user posts
+    query = from u in User, where: u.id == ^author.id, preload: [:posts]
+    titles = query
+    |> Repo.all
+    |> Enum.map(fn user -> user.posts end)
+    |> List.flatten
+    |> Enum.map(fn post -> post.title end)
+    assert List.duplicate("Tractatus", 3) == titles
+```
+
+In the example above, the `preload` command in the query fills in the `posts` value when we query for a user.  Then the assertion does some overly complicated code to get the titles of all of user `author`'s posts.  The associations we defined earlier are what give us access to the posts through user.
