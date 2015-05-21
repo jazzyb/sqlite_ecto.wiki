@@ -187,3 +187,51 @@ defmodule Blog.User do
   end
 end
 ```
+
+The models are getting more complicated, so let's write a test to make sure we can add entries to our repo and make sure everything is working as it should.  Edit `test/blog_test.exs` and add the following:
+```elixir
+defmodule BlogTest do
+  use ExUnit.Case
+
+  alias Blog.Repo
+  alias Blog.User
+  alias Blog.Post
+
+  import Ecto.Query
+
+  setup_all do
+    {:ok, pid} = Blog.start(nil, nil)
+    {:ok, [pid: pid]}
+  end
+
+  test "that everything works as it should" do
+    # assert we can insert and query a user
+    author = %User{name: "ludwig_wittgenstein", email: "sharp_witt@example.de"} |> Repo.insert
+    ["ludwig_wittgenstein"] = User |> select([user], user.name) |> Repo.all
+
+    # assert we can insert posts
+    Repo.insert(%Post{user_id: author.id, title: "Tractatus", body: "Nothing to say."})
+    Repo.insert(%Post{user_id: author.id, title: "Tractatus", body: "Nothing else to say."})
+    Repo.insert(%Post{user_id: author.id, title: "Tractatus", body: "Nothing more to say."})
+    assert List.duplicate("Tractatus", 3) == Post
+                                             |> select([post], post.title)
+                                             |> where([post], post.user_id == ^author.id)
+                                             |> Repo.all
+
+    # ... and one more post and user for good measure
+    user = %User{name: "john_cusack", email: "cusack66@example.com"} |> Repo.insert
+    Repo.insert(%Post{user_id: user.id, title: "Trashy 80's Romance", body: "Say anything."})
+    assert ["Trashy 80's Romance"] == Post
+                                      |> select([post], post.title)
+                                      |> where([post], post.user_id == ^user.id)
+                                      |> Repo.all
+  end
+end
+```
+
+This test shows how to insert entries into your database and query it for information.  Run it with `mix test` to see that everything is working alright.  **NOTE**  You may need to re-migrate the database if you run into errors involving entries you've added in the past.  If this is the case, just do:
+```
+$ mix ecto.drop
+$ mix ecto.create
+$ mix ecto.migrate
+```
