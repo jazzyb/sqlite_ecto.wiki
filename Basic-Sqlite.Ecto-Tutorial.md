@@ -292,3 +292,22 @@ Let's add a new assertion to our test case to verify we can update our users' pa
                              |> where([user], user.id == ^author.id)
                              |> Repo.all
 ```
+
+We have another problem as our schema stands:  There is nothing preventing users from sharing the same username.  That could get very confusing.  We can fix that in Ecto by creating a unique index.  Run `mix ecto.gen.migration distinct_usernames` and edit the resulting file:
+```elixir
+defmodule Blog.Repo.Migrations.DistinctUsernames do
+  use Ecto.Migration
+
+  def change do
+    create index(:users, [:name], unique: true)
+  end
+end
+```
+
+This creates a unique index on `users.name` that prevents two users from having the same username.  We can write another assertion to test this.  After `"ludwig_wittgenstein"` is defined in our test case, verify that we can't create another user with the same name:
+```elixir
+    # prevent usernames from overlapping
+    assert_raise CaseClauseError, "no case clause matching: {:constraint, 'UNIQUE constraint failed: users.name'}", fn ->
+      %User{name: "ludwig_wittgenstein", password: "NOT_THE_REAL_USER"} |> Repo.insert
+    end
+```
