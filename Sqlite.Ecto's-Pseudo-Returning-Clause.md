@@ -17,7 +17,7 @@ During my experimentation with Ecto, I only noticed one use of the returning cla
 
 None of these reasons preclude me from utilizing the `last_insert_rowid()` function, but another method will need to be used as well.
 
-## Approach Two:  Issue Secondary Select Statements
+## Approach Two:  Secondary Select Statements
 
 Since we know the rows we are updating and deleting (and we can get the rowid of new rows we are inserting), we can issue a select statement before or after statements.
 
@@ -91,3 +91,7 @@ RELEASE sp_temp;
 8. And finally, commit the changes.
 
 The advantage of this method is that we don't have to anticipate what values are getting changed for what rows and how they are changing.  We just let SQLite do the work for us, and we reap the results.
+
+## Syntax of the Returning Clause
+
+There remains one tricky bit to how the *pseudo*-returning clause is implemented.  Ecto executes database commands in two steps:  (1) Call the adapter to convert an Ecto.Query into a SQL string and (2) invoke `Sqlite.Ecto.Connection.query` with the SQL string.  This means that the only access we have to the returning values is in step (1), but the only place we can implement the above algorithm is in step (2).
