@@ -65,3 +65,29 @@ UPDATE table SET a = 1, b = 2 WHERE b = 3;
 It seems possible to implement the returning clause this way, but working out the logic might not worth our time.  Fortunately, there is a better way.
 
 ## Approach Three (and Solution):  Triggers
+
+[Triggers](https://www.sqlite.org/lang_createtrigger.html) are SQL database operations which can be automatically performed when a specified event occurs -- such as an insert, update, or delete on a particular table.  Triggers can access values from a row before or after a statement has been executed.  The solution we use in Sqlite.Ecto to implement the returning clause is the following algorithm (English explanation follows):
+
+```
+SAVEPOINT sp_temp;
+CREATE TEMP TABLE temp.t_temp (col1, col2, ...);
+CREATE TEMP TRIGGER tr_temp AFTER UPDATE ON main.tablename BEGIN
+    INSERT INTO t_temp SELECT NEW.col1, NEW.col2, ...;
+END;
+UPDATE ...;                              -- this is our statement to execute
+DROP TRIGGER tr_temp;
+SELECT col1, col2, ... FROM temp.t_temp; -- these results get saved
+DROP TABLE temp.t_temp;
+RELEASE sp_temp;
+```
+
+1. First, we create a savepoint so that if anything bad happens we can rollback to our prior state.  We use a savepoint instead of a transaction because Ecto issues these statements in transactions, and transactions, unlike savepoints, cannot be nested.
+2. Next, we create a temporary table whose rows contain only the columns we want to return -- `col1`, `col2`, etc. in this example.
+3. Then, we create a temporary trigger which fires after every update on `tablename`.  Of course, this assumes the statement is an update.  Inserts and deletes are declared respectively.  The body of the trigger says to insert the `NEW` values of the row into the temporary table.  Inserts also use `NEW`, but deletes specify `OLD`.
+4. Once all the safety nets are in place, we execute our statement -- in this case an update.
+5. Remove the temporary trigger.
+6. Execute a select statement on the rows saved in the temporary table to get the return values.
+7. Remove the temporary table once we have the results.
+8. And finally, commit the changes.
+
+The advantage of this method is that we don't have to anticipate what values are getting changed for what rows and how they are changing.  We just let SQLite do the work for us, and we reap the results.
