@@ -249,3 +249,46 @@ Now that we know everything works as it should, let's see what we can do with th
 ```
 
 In the example above, the `preload` command in the query fills in the `posts` value when we query for a user.  Then the assertion does some overly complicated code to get the titles of all of user `author`'s posts.  The associations we defined earlier are what give us access to the posts through user.
+
+## Making Changes to the Database
+
+What if we want to add values for our users, like, requiring passwords to access the blog?  We can add columns to tables using migrations.  Create a new migration with `mix ecto.gen.migration user_passwords` and edit the result:
+```elixir
+defmodule Blog.Repo.Migrations.UserPasswords do
+  use Ecto.Migration
+
+  def change do
+    alter table(:users) do
+      add :password, :string, [default: "CHANGE_ME", null: false]
+    end
+  end
+end
+```
+
+Run `mix ecto.migrate` and verify the new column has been added to the table.  **NOTE**  Sqlite.Ecto can only add columns to tables -- it cannot remove or modify columns once they have been created.
+
+Before we can use the new table we need to update our model.  The User model at `lib/blog/user.ex` should now look like the following:
+```elixir
+efmodule Blog.User do
+  use Ecto.Model
+  alias Blog.Post
+
+  schema "users" do
+    has_many :posts, Post
+    field :name, :string
+    field :email, :string
+    field :password, :string, [default: "CHANGE_ME", null: false]
+    timestamps
+  end
+end
+```
+
+Let's add a new assertion to our test case to verify we can update our users' passwords:
+```elixir
+    # update user password
+    Repo.update(%User{author | password: "leopoldine"})
+    assert ["leopoldine"] == User
+                             |> select([user], user.password)
+                             |> where([user], user.id == ^author.id)
+                             |> Repo.all
+```
