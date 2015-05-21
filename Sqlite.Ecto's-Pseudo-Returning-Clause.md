@@ -11,7 +11,7 @@ The returning clause returns one or more values from each row that was inserted,
 
 During my experimentation with Ecto, I only noticed one use of the returning clause -- to return the ID for a row.  SQLite provides a function for returning the last ID that was created due to an insert statement (`last_insert_rowid()` in SQL and `sqlite3_last_insert_rowid()` in the C library).  However, there are a number of drawbacks to this method of returning values:
 
-* The function only returns ID for inserts.  Updates and deletes would still require another implementation.
+* The function only returns ID for inserts.  Updates and deletes would still require a different method.
 * The function requires another select statement to return the ID of the inserted row.  If another row is inserted before the select statement to return the last ID, then the value might be wrong.
 * Ecto *may* only use the returning statement for getting IDs from rows **today**, but I don't want my Sqlite.Ecto adapter to rely on an undocumented "feature" of Ecto that may change in the future.
 
