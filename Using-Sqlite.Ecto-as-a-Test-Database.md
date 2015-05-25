@@ -31,8 +31,34 @@ The `import_config` statement should go to the bottom of the file so that it wil
 
 Create `config/test.exs`:
 ```elixir
+use Mix.Config
+
+config :blog, :ecto_adapter, Sqlite.Ecto
+
+config :blog, Blog.Repo,
+  adapter: Application.get_env(:blog, :database_adapter),
+  database: "test/blog.sqlite3",
+  size: 1,
+  max_overflow: 0
 ```
 
-Create `config/prod.exs`:
+And create `config/prod.exs`:
 ```elixir
+use Mix.Config
+
+config :blog, :ecto_adapter, Ecto.Adapters.Postgres
+
+config :blog, Blog.Repo,
+  adapter: Application.get_env(:blog, :database_adapter),
+  database: "blog",
+  username: "postgres",
+  password: "postgres"
+```
+
+Notice that in each of the configs we created a different application environment variable called `:ecto_adapter`.  Now wherever we had hardcoded our adapter, we can instead access different adapters based on our environment.  Edit the Repo at `lib/blog/repo.ex` to do just that:
+```elixir
+defmodule Blog.Repo do
+  use Ecto.Repo, otp_app: :blog,
+                 adapter: Application.get_env(:blog, :ecto_adapter)
+end
 ```
