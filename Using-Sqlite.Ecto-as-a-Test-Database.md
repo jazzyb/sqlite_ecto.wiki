@@ -36,7 +36,7 @@ use Mix.Config
 config :blog, :ecto_adapter, Sqlite.Ecto
 
 config :blog, Blog.Repo,
-  adapter: Application.get_env(:blog, :database_adapter),
+  adapter: Application.get_env(:blog, :ecto_adapter),
   database: "test/blog.sqlite3",
   size: 1,
   max_overflow: 0
@@ -49,7 +49,7 @@ use Mix.Config
 config :blog, :ecto_adapter, Ecto.Adapters.Postgres
 
 config :blog, Blog.Repo,
-  adapter: Application.get_env(:blog, :database_adapter),
+  adapter: Application.get_env(:blog, :ecto_adapter),
   database: "blog",
   username: "postgres",
   password: "postgres"
