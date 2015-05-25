@@ -62,3 +62,36 @@ defmodule Blog.Repo do
                  adapter: Application.get_env(:blog, :ecto_adapter)
 end
 ```
+
+Finally, all that remains is to update `mix.exs` with our new environmental configuration.  Change the `application/0` function to include different projects based on the environment:
+```elixir
+  def application do
+    case Mix.env do
+      :test -> [applications: [:logger, :sqlite_ecto, :ecto]]
+      :prod -> [applications: [:logger, :postgrex, :ecto]]
+    end
+  end
+```
+
+And change the `deps/0` function to set different dependencies depending on environment:
+```elixir
+  defp deps do
+    [{:sqlite_ecto, "0.0.2", only: :test},
+     {:postgrex, ">= 0.0.0", only: :prod},
+     {:ecto, "~> 0.11"}]
+  end
+```
+
+You may need to run `MIX_ENV=prod mix deps.get` afterwards to install the Postgrex dependency.
+
+Provided you have the PostgreSQL server properly configured, you can run the following commands in turn to run your tests against your production database:
+```
+$ export MIX_ENV=prod
+$ mix ecto.create
+$ mix ecto.migrate
+$ mix test
+```
+
+The `export` line sets the environment variable without having to append `MIX_ENV=prod ` before every command.
+
+That's all it takes to use different database adapters for testing and production!  Now if you desire, you can test or develop locally with SQLite and then use a PostgreSQL database in production without ever having to change your code.  SQLite even provides support for in-memory databases, so depending on your use-case, you may not even need the `blog.sqlite3` test file for your unit tests.
