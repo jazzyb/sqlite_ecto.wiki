@@ -92,6 +92,6 @@ $ mix ecto.migrate
 $ mix test
 ```
 
-The `export` line sets the environment variable without having to append `MIX_ENV=prod ` before every command.
+The `export` line sets the environment variable without having to append `MIX_ENV=prod ` before every command.  Replace `prod` with `test` to run against the SQLite test database.
 
 That's all it takes to use different database adapters for testing and production!  Now if you desire, you can test or develop locally with SQLite and then use a PostgreSQL database in production without ever having to change your code.  SQLite even provides support for in-memory databases, so depending on your use-case, you may not even need the `blog.sqlite3` test file for your unit tests.
