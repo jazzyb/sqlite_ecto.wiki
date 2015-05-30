@@ -1,0 +1,20 @@
+| Supported Functionality            | PostgreSQL | Sqlite.Ecto |  SQLite
+|:-----------------------------------|:----------:|:-----------:|:-----:
+| Inner Joins                        |  **Yes**   |   **Yes**   | **Yes**
+| (Left) Outer Joins                 |  **Yes**   |   **Yes**   | **Yes**
+| Right Outer Joins                  |  **Yes**   |      No     |    No
+| Full Outer Joins<sup>1</sup>       |  **Yes**   |      No     |    No
+| Foreign Key Constraints<sup>2</sup>|  **Yes**   |   **Yes**   | Optional
+| `RETURNING` Clause<sup>3</sup>     |  **Yes**   |   **Yes**   |    No
+| Update/Delete w/ Joins<sup>4</sup> |  **Yes**   |      No     |    No
+| `ALTER COLUMN`<sup>5</sup>         |  **Yes**   |      No     |    No
+| `DROP COLUMN`<sup>5</sup>          |  **Yes**   |      No     |    No
+| Locking Clause on Select           |  **Yes**   |      No     |    No
+
+### Notes
+
+1. A "full outer join" first implements an inner join on two tables.  Then, for any rows from either table that are missing from the result set, it adds those rows to the result set filling in NULLs for any missing values.  There is [an issue](https://github.com/jazzyb/sqlite_ecto/issues/27) to implement this functionality in Sqlite.Ecto.
+2. In SQLite foreign key constraints must be turned on explicitly for each new database connection with:  `PRAGMA foreign_keys = ON;`.  Sqlite.Ecto does this by default for each connection.
+3. PostgreSQL can return arbitrary values on `INSERT`, `UPDATE`, or `DELETE`.  For example, the statement `INSERT INTO customs (counter, visits) VALUES (10, 11) RETURNING id;` will insert the given values into the `customs` table and then return the `id` for the new row.  SQLite has no support for such a `RETURNING` clause, but it can return the last inserted "rowid" for a table.  Support for returning was added to Sqlite.Ecto in version 0.0.2.  [This article](https://github.com/jazzyb/sqlite_ecto/wiki/Sqlite.Ecto%27s-Pseudo-Returning-Clause) discusses the method.
+4. There is [an issue](https://github.com/jazzyb/sqlite_ecto/issues/20) to implement `JOIN`s for `INSERT` and `UPDATE` statements.
+5. SQLite does not support modifying or deleting rows in `ALTER TABLE` statements.  The SQLite docs describe [an algorithm](https://www.sqlite.org/lang_altertable.html) for implementing this functionality.  However, the algorithm will require changes to the way foreign key constraints are handled.  [This issue](https://github.com/jazzyb/sqlite_ecto/issues/21) is tracking the necessary changes to Sqlite.Ecto foreign key constraints.
