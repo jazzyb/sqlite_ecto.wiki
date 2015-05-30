@@ -92,6 +92,10 @@ RELEASE sp_temp;
 
 The advantage of this method is that we don't have to anticipate what values are getting changed for what rows and how they are changing.  We just let SQLite do the work for us, and we reap the results.
 
+### Caveat
+
+There is an important disadvantage to using triggers to implement returning:  **SQLite triggers have an arbitrary order of execution.**  This means that if one has user-defined triggers that change inserted/updated column values, those changes may not be reflected in the returned values because we cannot guarantee that our temporary trigger will fire last.  However, if your application is relying on user-defined triggers, then you probably need a more robust database solution (like Postgres), and SQLite is not for you.  Thus, I believe this is a disadvantage worth having if it means implementing the same functionality as other adapters.
+
 ## Syntax of the Returning Clause
 
 There remains one tricky bit to how the *pseudo*-returning clause is implemented.  Ecto executes database commands in two steps:  (1) Call the adapter to convert an Ecto.Query into a SQL string and (2) invoke `Sqlite.Ecto.Connection.query` with the SQL string.  This means that the only access we have to the returning values is in step (1), but the only place we can implement the above algorithm is in step (2).  Thus, we must add our own syntax to represent the returning clause as a part of the SQL string, then in step (2) we must parse the returning clause to reconstruct the columns to return.  The syntax of the returning clause is the following:
