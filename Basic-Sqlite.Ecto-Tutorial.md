@@ -16,7 +16,7 @@ def application do
 end
 
 defp deps do
-  [{:sqlite_ecto, "~> 0.0.2"}]
+  [{:sqlite_ecto, "~> 0.1.0"}]
 end
 ```
 
