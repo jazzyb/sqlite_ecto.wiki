@@ -37,13 +37,10 @@ And change the default PostgreSQL configuration in `config/config.exs` to the fo
 ```elixir
 config :blog, Blog.Repo,
   adapter: Sqlite.Ecto,
-  database: "blog.sqlite3",
-  # pool options:
-  size: 1,
-  max_overflow: 0
+  database: "blog.sqlite3"
 ```
 
-In this example `blog.sqlite3` is the SQLite file that will store our blog's database.  The file will be created in the top-level directory.  You can change it to any file path you like.  Note the last two options define the number of worker processes that will connect to our database file.  These options are recommended for testing purposes.  While SQLite supports concurrent access to database files, not enough testing has been done with Sqlite.Ecto at this time to verify that concurrent access will not return incorrect data through Ecto.
+In this example `blog.sqlite3` is the SQLite file that will store our blog's database.  The file will be created in the top-level directory.  You can change it to any file path you like.
 
 Fill in `lib/blog.ex` to start the Ecto repo when the application starts:
 ```elixir
