@@ -203,7 +203,7 @@ defmodule BlogTest do
 
   test "that everything works as it should" do
     # assert we can insert and query a user
-    author = %User{name: "ludwig_wittgenstein", email: "sharp_witt@example.de"} |> Repo.insert
+    {:ok, author} = %User{name: "ludwig_wittgenstein", email: "sharp_witt@example.de"} |> Repo.insert
     ["ludwig_wittgenstein"] = User |> select([user], user.name) |> Repo.all
 
     # assert we can insert posts
@@ -216,7 +216,7 @@ defmodule BlogTest do
                                              |> Repo.all
 
     # ... and one more post and user for good measure
-    user = %User{name: "john_cusack", email: "cusack66@example.com"} |> Repo.insert
+    {:ok, user} = %User{name: "john_cusack", email: "cusack66@example.com"} |> Repo.insert
     Repo.insert(%Post{user_id: user.id, title: "Trashy 80's Romance", body: "Say anything."})
     assert ["Trashy 80's Romance"] == Post
                                       |> select([post], post.title)
