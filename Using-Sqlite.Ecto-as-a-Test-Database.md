@@ -4,6 +4,10 @@ SQLite isn't the best choice of a database for most production applications.  Ho
 
 (**NOTE:**  Although it is not required to read the basic tutorial first, this article will assume some familiarity with the general layout of that source code.)
 
+## Caveat
+
+As of Ecto 0.16.0 there are enough differences between how the Postgres and SQLite adapters work, even for functionality that they share, that I suggest you not use SQLite for your development database if it is not also your production database.  Having said that, SQLite might still be useful as a mock resource for some unit tests -- in which case this article may still have merit.  See [this StackOverflow discussion](http://stackoverflow.com/questions/10859186/sqlite-in-development-postgresql-in-production-why-not) and decide for yourself.
+
 ## Background:  The Mix Environment
 
 Before we start, let's make sure we understand the Mix environment.  Mix provides three different environments to prepare and run your application for.  They are:
