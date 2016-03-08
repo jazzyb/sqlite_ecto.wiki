@@ -266,7 +266,7 @@ Run `mix ecto.migrate` and verify the new column has been added to the table.  *
 
 Before we can use the new table we need to update our model.  The User model at `lib/blog/user.ex` should now look like the following:
 ```elixir
-efmodule Blog.User do
+defmodule Blog.User do
   use Ecto.Model
   alias Blog.Post
 
